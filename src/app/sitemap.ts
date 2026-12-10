@@ -33,6 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // /site-status and /admin/leads are intentionally excluded — both are noindexed.
+  // /site-status is intentionally excluded — it is noindexed.
   return [...staticRoutes, ...serviceRoutes, ...workRoutes];
 }

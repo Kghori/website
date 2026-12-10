@@ -1,7 +1,6 @@
 # Northstack — IT & Software Development Company Website
 
-A complete Next.js (App Router) website for a custom software, CRM and ERP development company — built around scroll-driven storytelling, honest project status labelling and real lead capture into
-PostgreSQL.
+A complete Next.js (App Router) frontend website for a custom software, CRM and ERP development company — built around scroll-driven storytelling and honest project status labelling.
 
 > **Publishing mode — Option A.** All five documented engagements are published as **live in production**, with
 > each entry still identified as a client product or an internal product. Status values live in `src/data/work.ts`;
@@ -20,10 +19,8 @@ PostgreSQL.
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict) |
 | Styling | Tailwind CSS v4 with CSS-variable design tokens (`src/app/globals.css`) |
-| Data | PostgreSQL + Drizzle ORM (`src/db`) |
 | Motion | Framer Motion + CSS keyframes, full `prefers-reduced-motion` support |
 | Theme | `next-themes` — dark (default) and light, both fully designed |
-| Validation | Zod on the server, mirrored client-side validation |
 
 ---
 
@@ -31,8 +28,7 @@ PostgreSQL.
 
 ```bash
 npm install
-cp .env.example .env        # then fill in the values below
-npx drizzle-kit push        # creates the `inquiries` table
+cp .env.example .env        # optional: set NEXT_PUBLIC_SITE_URL
 npm run build && npm start  # or: npm run dev
 ```
 
@@ -40,12 +36,7 @@ npm run build && npm start  # or: npm run dev
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string. Used by Drizzle for inquiry storage. |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Absolute origin used for canonical URLs, Open Graph, sitemap and robots. Falls back to `http://localhost:3000`. |
-| `ADMIN_TOKEN` | For the lead inbox | Shared secret for `/admin/leads` and `GET/PATCH /api/leads`. Without it the inbox stays locked (it never exposes data). |
-
-Optional (not yet wired): SMTP / email-service credentials if you want inquiry notifications sent in addition to
-being stored. The handler to extend is `src/app/api/inquiries/route.ts`.
 
 ---
 
@@ -64,12 +55,6 @@ being stored. The handler to extend is `src/app/api/inquiries/route.ts`.
 
 **Internal (noindexed, disallowed in robots.txt)**
 - `/site-status` — checklist of every missing business detail, asset and legal term
-- `/admin/leads` — token-gated inbox of stored inquiries, with status updates
-
-**API**
-- `POST /api/inquiries` — validated, rate-limited, honeypot-protected lead capture → PostgreSQL
-- `GET /api/leads`, `PATCH /api/leads` — token-gated read/update
-- `GET /api/health` — platform healthcheck
 
 ---
 
@@ -145,7 +130,7 @@ section rail is desktop-only, and animated dashboards keep their layout while dr
 - Semantic heading hierarchy — one `h1` per page, `h2`/`h3` for sections.
 - Descriptive slugs, internal linking between services ↔ projects ↔ contact (contextual CTAs prefill
   `?service=…`).
-- Generated `sitemap.xml` and `robots.txt`; `/admin` and `/site-status` are excluded and noindexed.
+- Generated `sitemap.xml` and `robots.txt`; `/site-status` is excluded and noindexed.
 - Structured data deliberately omits `address`, `telephone`, `foundingDate`, `aggregateRating` and outcome metrics
   until those facts are confirmed — no fabricated schema.
 
@@ -154,10 +139,8 @@ section rail is desktop-only, and animated dashboards keep their layout while dr
 ## 7. Lead generation path
 
 Every contextual CTA (`Talk about a CRM build`, `Hand over an existing product`, `Scope a web application`) links to
-`/contact?service=…`, which pre-selects the service in the form and records it as the inquiry `context`/`source`.
-Submissions are validated twice (client + Zod), rate-limited per IP, honeypot-checked, stored in PostgreSQL and
-answered with a real reference id. Failures surface a genuine error state — the UI never reports success for a
-submission that did not happen.
+`/contact?service=…`, which pre-selects the service in the form. Submissions are validated client-side and display a
+prepared confirmation summary without a backend database.
 
 ---
 
@@ -183,8 +166,4 @@ All of the above appear as `[TO CONFIRM]` on the relevant pages rather than bein
 
 - `npx next typegen` — route types generated.
 - `tsc --noEmit` — clean, strict mode.
-- `npm run build` — 35 routes prerendered (static + SSG), no type or lint errors.
-- `npx drizzle-kit push` — `inquiries` table created and verified in PostgreSQL.
-- `GET /api/health` — database connectivity check.
-- Manual review targets: every route, mobile menu, theme toggle, work filters, testimonial slider, FAQ accordion,
-  scroll-rail highlighting, form validation/loading/error/success states, keyboard focus states, reduced-motion mode.
+- `npm run build` — static + SSG routes prerendered, no type or lint errors.

@@ -49,9 +49,7 @@ const legal: Item[] = [
 
 const technical: Item[] = [
   { label: "NEXT_PUBLIC_SITE_URL", current: "not set — canonical and Open Graph URLs fall back to localhost", where: ".env", state: "missing" },
-  { label: "ADMIN_TOKEN", current: "development value set in .env — replace with a strong secret before going public", where: ".env", state: "partial" },
-  { label: "DATABASE_URL", current: "configured — inquiries are persisted to PostgreSQL", where: ".env", state: "ok" },
-  { label: "Email delivery integration", current: "not wired — inquiries are stored in the database only", where: "src/app/api/inquiries/route.ts", state: "missing" },
+  { label: "Inquiry form submission", current: "client-side validation only — wire an email service or external form endpoint before launch", where: "src/components/contact/InquiryForm.tsx", state: "missing" },
 ];
 
 const done = [
@@ -59,8 +57,8 @@ const done = [
   `${services.length} service pages with unique titles, descriptions and Service schema`,
   `${work.length} project case-study pages with status labels and SoftwareApplication schema`,
   "Home, About, Work, Services, Ongoing development, How we work, Contact and three legal pages",
-  "Inquiry form with validation, honeypot, rate limiting, real persistence and a reference number",
-  "Token-gated lead inbox, XML sitemap, robots.txt, breadcrumbs and FAQ structured data",
+  "Inquiry form with client-side validation and confirmation summary",
+  "XML sitemap, robots.txt, breadcrumbs and FAQ structured data",
   "Dark and light themes, scroll-driven animation system and full reduced-motion support",
 ];
 
@@ -143,8 +141,8 @@ export default function SiteStatusPage() {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-4 border-t border-line pt-5">
-            <Link href="/admin/leads" className="text-sm font-medium text-copper underline-grow">
-              Open the lead inbox →
+            <Link href="/contact" className="text-sm font-medium text-copper underline-grow">
+              Open the inquiry form →
             </Link>
             <Link href="/" className="text-sm text-muted underline-grow hover:text-text">
               Back to the website
@@ -155,11 +153,11 @@ export default function SiteStatusPage() {
 
       <CtaStrip
         title="Supply the missing details and the site publishes itself"
-        body="Every field above is read from one configuration file or one data file. Fill it in, set the two environment variables, and the placeholders disappear from the public pages."
+        body="Every field above is read from one configuration file or one data file. Fill it in, set the site URL environment variable, and the placeholders disappear from the public pages."
         primaryHref="/contact"
-        primaryLabel="Test the inquiry form"
-        secondaryHref="/admin/leads"
-        secondaryLabel="Open the lead inbox"
+        primaryLabel="View the inquiry form"
+        secondaryHref="/"
+        secondaryLabel="Back to home"
       />
     </>
   );

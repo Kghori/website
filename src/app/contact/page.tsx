@@ -91,7 +91,7 @@ export default function ContactPage() {
                 </ul>
               ) : (
                 <DraftNote className="mt-4">
-                  Email, phone and WhatsApp are not confirmed yet. The form works and stores submissions in the database.
+                  Email, phone and WhatsApp are not confirmed yet. Configure them in src/lib/company.ts before publishing.
                 </DraftNote>
               )}
               <p className="mt-5 border-t border-line pt-4 font-mono text-[11px] leading-relaxed text-faint">

@@ -57,7 +57,7 @@ const docs: Doc[] = [
           },
           {
             kind: "p",
-            text: "Submissions are stored in our PostgreSQL database so an engineer can respond. They are not sent to marketing platforms, data brokers or ad networks.",
+            text: "Inquiry submissions are not persisted in a database on this frontend build. If a submission handler or email service is connected later, this section will document where inquiries are stored.",
           },
         ],
       },
@@ -126,14 +126,13 @@ const docs: Doc[] = [
           {
             kind: "list",
             items: [
-              "Inquiry submissions are sent over HTTPS and stored server-side; no secrets or credentials are exposed to the browser.",
-              "Access to the stored inquiry list is restricted by a server-side token and is not publicly reachable.",
-              "The form is rate-limited and includes an automated-submission trap to reduce spam entries.",
+              "This website runs as a static/frontend application with no client-side secrets or exposed credentials.",
+              "Form fields are validated in the browser before submission.",
             ],
           },
           {
             kind: "todo",
-            text: `Encryption at rest, backup policy, hosting region and internal access controls: ${TODO}.`,
+            text: `Encryption at rest, backup policy, hosting region and internal access controls once an inquiry endpoint is connected: ${TODO}.`,
           },
         ],
       },

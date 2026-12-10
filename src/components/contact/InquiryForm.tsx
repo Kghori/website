@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { services } from "@/data/services";
 import { company } from "@/lib/company";
 import { Icon } from "@/components/ui/Icon";
@@ -50,12 +50,10 @@ const empty: Fields = {
   consent: false,
 };
 
-type Status = "idle" | "loading" | "success" | "error";
+type Status = "idle" | "success";
 
 export function InquiryForm({
   defaultService,
-  defaultContext,
-  source = "/contact",
 }: {
   defaultService?: string;
   defaultContext?: string;
@@ -65,10 +63,7 @@ export function InquiryForm({
   const [queryService, setQueryService] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>("idle");
-  const [formError, setFormError] = useState("");
   const [reference, setReference] = useState("");
-  const honeypot = useRef<HTMLInputElement>(null);
-  const liveRef = useRef<HTMLParagraphElement>(null);
 
   // Read the contextual ?service= param on the client so the form itself is
   // fully server-rendered (no Suspense fallback, indexable and no-JS friendly).
@@ -105,9 +100,8 @@ export function InquiryForm({
     return e;
   };
 
-  const onSubmit = async (event: React.FormEvent) => {
+  const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setFormError("");
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -117,39 +111,8 @@ export function InquiryForm({
       return;
     }
 
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          company: values.company || undefined,
-          phone: values.phone || undefined,
-          budget: values.budget || undefined,
-          timeline: values.timeline || undefined,
-          source,
-          context: defaultContext,
-          website: honeypot.current?.value ?? "",
-        }),
-      });
-      const data = (await res.json()) as { ok: boolean; id?: string; error?: string; errors?: { path: string; message: string }[] };
-
-      if (!res.ok || !data.ok) {
-        setStatus("error");
-        setFormError(data.error ?? "Something went wrong. Please try again.");
-        if (data.errors?.length) {
-          setErrors(Object.fromEntries(data.errors.map((e) => [e.path, e.message])));
-        }
-        return;
-      }
-
-      setStatus("success");
-      setReference(data.id ? data.id.slice(0, 6).toUpperCase() : "RECEIVED");
-    } catch {
-      setStatus("error");
-      setFormError("Network error — your inquiry was not sent. Please try again.");
-    }
+    setReference(`INQ-${Date.now().toString(36).slice(-4).toUpperCase()}`);
+    setStatus("success");
   };
 
   const inputClass = (key: string) =>
@@ -165,11 +128,10 @@ export function InquiryForm({
         <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-teal/50 bg-teal/10 text-teal">
           <Icon name="check" size={24} />
         </span>
-        <h2 className="mt-6 text-[clamp(1.5rem,3vw,2.1rem)]">Inquiry received.</h2>
+        <h2 className="mt-6 text-[clamp(1.5rem,3vw,2.1rem)]">Inquiry prepared.</h2>
         <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-          Your inquiry is stored with reference{" "}
-          <span className="font-mono text-copper">{reference}</span>. An engineer reads every inquiry and replies to{" "}
-          <span className="text-text">{values.email}</span>.
+          Reference <span className="font-mono text-copper">{reference}</span>. Your details have been validated for{" "}
+          <span className="text-text">{values.email}</span> (no backend delivery is connected in this frontend build).
         </p>
         <dl className="mt-7 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
           {[
@@ -202,10 +164,6 @@ export function InquiryForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="inquiry-form panel rounded-2xl p-6 sm:p-8">
-      <p ref={liveRef} aria-live="polite" className="sr-only">
-        {status === "error" ? formError : ""}
-      </p>
-
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="field-name">
@@ -412,39 +370,16 @@ export function InquiryForm({
         </div>
       </div>
 
-      {/* honeypot */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="field-website">Leave this field empty</label>
-        <input id="field-website" ref={honeypot} name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      {formError && (
-        <p className="mt-6 flex items-start gap-2.5 rounded-lg border border-[#d9694a]/45 bg-[#d9694a]/8 px-4 py-3 text-[13.5px] text-text">
-          <Icon name="alert" size={15} className="mt-0.5 shrink-0 text-[#d9694a]" />
-          {formError}
-        </p>
-      )}
-
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          disabled={status === "loading"}
-          className="group inline-flex items-center gap-2.5 rounded-full bg-copper px-7 py-3.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-copper-soft disabled:translate-y-0 disabled:opacity-70"
+          className="group inline-flex items-center gap-2.5 rounded-full bg-copper px-7 py-3.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-copper-soft"
         >
-          {status === "loading" ? (
-            <>
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[1.6px] border-white/40 border-t-white" />
-              Sending inquiry…
-            </>
-          ) : (
-            <>
-              Send inquiry
-              <Icon name="arrow" size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </>
-          )}
+          Send inquiry
+          <Icon name="arrow" size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
         </button>
         <p className="font-mono text-[11px] leading-relaxed text-faint">
-          Stored in our inquiry database · no third-party marketing
+          Client-side validation · no third-party tracking
         </p>
       </div>
     </form>
