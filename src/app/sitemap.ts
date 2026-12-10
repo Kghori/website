@@ -3,6 +3,8 @@ import { siteUrl } from "@/lib/company";
 import { services } from "@/data/services";
 import { work } from "@/data/work";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
