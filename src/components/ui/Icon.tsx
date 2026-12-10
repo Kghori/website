@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type SVGProps } from "react";
+import { Children, cloneElement, Fragment, isValidElement, type SVGProps } from "react";
 import type { IconKey } from "@/data/services";
 
 type Props = SVGProps<SVGSVGElement> & {
@@ -183,9 +183,15 @@ const paths: Record<IconKey | UIIcon, React.ReactNode> = {
 
 /** Normalises every shape so a unit dasharray draws the whole stroke. */
 function withPathLength(node: React.ReactNode): React.ReactNode {
-  return Children.map(node, (child) =>
-    isValidElement(child) ? cloneElement(child as React.ReactElement<{ pathLength?: number }>, { pathLength: 1 }) : child,
-  );
+  return Children.map(node, (child) => {
+    if (!isValidElement<{ children?: React.ReactNode; pathLength?: number }>(child)) {
+      return child;
+    }
+    if (child.type === Fragment) {
+      return withPathLength(child.props.children);
+    }
+    return cloneElement(child, { pathLength: 1 });
+  });
 }
 
 export function Icon({ name, size = 24, animate, className, ...rest }: Props) {
